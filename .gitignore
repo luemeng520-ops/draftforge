@@ -1,0 +1,38 @@
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.db
+*.duckdb
+
+# Never commit copies of official GRID meta/ or series.csv
+meta/
+series.csv
+lol/
+val/
+val-ability-supplements/
+_local_cache/
+_grid_cache/
+
+# Python / Node / OS / QA artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+qa/
+*.mp4
+*.wav
+*.srt
+*.ass
+
+# Keep shared PyCharm project files (.idea/runConfigurations, modules.xml, misc.xml), ignore local user workspace state
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/inspectionProfiles/
+.idea/tasks.xml

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DraftForge — LoL Macro Scouting &amp; Fearless Draft Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">DF</div>
+      <div>
+        <div class="brand-title">DraftForge <span class="badge-sub">Sky's The Limit · LoL Cat 2</span></div>
+        <div class="brand-desc">Fearless Draft Bo3/Bo5 Simulator &amp; Local GRID Macro Scouting</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div id="mode-pill" class="mode-pill mode-demo">Checking data source...</div>
+      <div class="matchup-bar">
+        <label class="side-select blue-accent">
+          <span>BLUE</span>
+          <select id="blue-team-select" aria-label="Blue side team"></select>
+        </label>
+        <button id="btn-swap-sides" class="btn btn-ghost" title="Swap Blue & Red sides">⇄</button>
+        <label class="side-select red-accent">
+          <span>RED</span>
+          <select id="red-team-select" aria-label="Red side team"></select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab-btn active" data-tab="draft" role="tab" aria-selected="true">
+      <span class="tab-num">01</span> Fearless Draft Board
+    </button>
+    <button class="tab-btn" data-tab="scout" role="tab" aria-selected="false">
+      <span class="tab-num">02</span> Opponent Macro Scouting
+    </button>
+    <button class="tab-btn" data-tab="replay" role="tab" aria-selected="false">
+      <span class="tab-num">03</span> Series Macro Replay <span id="replay-badge" class="pill-mini">GRID .zst</span>
+    </button>
+    <div class="tabbar-spacer"></div>
+    <button id="btn-export-json" class="btn btn-outline">Export Series JSON</button>
+    <button id="btn-print-brief" class="btn btn-primary">Print Coach Brief</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: FEARLESS DRAFT BOARD -->
+    <section id="tab-draft" class="tab-panel active">
+      <div class="series-strip card">
+        <div class="series-left">
+          <div class="format-group" role="group" aria-label="Series format">
+            <button id="fmt-bo3" class="pill-btn">Bo3</button>
+            <button id="fmt-bo5" class="pill-btn active">Bo5</button>
+          </div>
+          <div id="game-tabs" class="game-tabs"></div>
+          <div id="turn-banner" class="turn-banner">READY</div>
+        </div>
+        <div class="series-actions">
+          <button id="btn-autopick" class="btn btn-accent">Auto-Draft Top Coach Pick</button>
+          <button id="btn-undo" class="btn btn-ghost">Undo</button>
+          <button id="btn-lock-next" class="btn btn-emerald">Lock Game &amp; Next →</button>
+          <button id="btn-reset-series" class="btn btn-danger-ghost">Reset Series</button>
+        </div>
+      </div>
+
+      <div class="fearless-bar card">
+        <div class="fearless-header">
+          <strong>FEARLESS LOCKED POOL (<span id="fearless-count">0</span> champions unavailable across both sides)</strong>
+          <span class="muted">Every champion picked in prior games is globally locked for the rest of the series.</span>
+        </div>
+        <div id="fearless-chips" class="fearless-chips">
+          <span class="muted small">Game 1 active — no champions locked yet. Complete Game 1 or click "Lock Game &amp; Next" to activate Fearless lockouts.</span>
+        </div>
+      </div>
+
+      <div class="draft-grid">
+        <!-- BLUE SIDE -->
+        <aside class="side-panel blue-panel card">
+          <div class="side-header">
+            <div>
+              <span class="side-tag blue-tag">BLUE SIDE</span>
+              <h2 id="blue-team-name">Blue Side</h2>
+            </div>
+            <span id="blue-wr-badge" class="wr-badge">—</span>
+          </div>
+          <div class="ban-row-label">BANS</div>
+          <div id="blue-bans" class="ban-row"></div>
+          <div class="pick-list-label">PICKS</div>
+          <div id="blue-picks" class="pick-list"></div>
+          <div class="comp-box">
+            <div class="comp-title">Composition Profile</div>
+            <div id="blue-comp-bars" class="comp-bars"></div>
+          </div>
+        </aside>
+
+        <!-- CENTER: COACH RECOMMENDER + CHAMPION PICKER -->
+        <section class="center-panel card">
+          <div class="coach-box">
+            <div class="coach-box-head">
+              <div>
+                <h3>Coach Recommendation Engine</h3>
+                <span id="coach-subtitle" class="muted small">Ranked by opponent comfort, role coverage, damage balance &amp; Fearless scarcity</span>
+              </div>
+              <span id="coach-source-tag" class="pill-mini">Deterministic</span>
+            </div>
+            <div id="coach-recs" class="coach-recs"></div>
+          </div>
+
+          <div class="picker-controls">
+            <input id="champ-search" type="search" placeholder="Search champion (e.g. Orianna, Vi, K'Sante, Varus)..." />
+            <div id="role-filters" class="role-filters">
+              <button class="role-btn active" data-role="ALL">ALL</button>
+              <button class="role-btn" data-role="TOP">TOP</button>
+              <button class="role-btn" data-role="JGL">JGL</button>
+              <button class="role-btn" data-role="MID">MID</button>
+              <button class="role-btn" data-role="BOT">BOT</button>
+              <button class="role-btn" data-role="SUP">SUP</button>
+            </div>
+          </div>
+
+          <div id="champ-grid" class="champ-grid"></div>
+        </section>
+
+        <!-- RED SIDE -->
+        <aside class="side-panel red-panel card">
+          <div class="side-header">
+            <div>
+              <span class="side-tag red-tag">RED SIDE</span>
+              <h2 id="red-team-name">Red Side</h2>
+            </div>
+            <span id="red-wr-badge" class="wr-badge">—</span>
+          </div>
+          <div class="ban-row-label">BANS</div>
+          <div id="red-bans" class="ban-row"></div>
+          <div class="pick-list-label">PICKS</div>
+          <div id="red-picks" class="pick-list"></div>
+          <div class="comp-box">
+            <div class="comp-title">Composition Profile</div>
+            <div id="red-comp-bars" class="comp-bars"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- FEARLESS POOL EXHAUSTION STRIP -->
+      <div class="exhaustion-panel card">
+        <div class="panel-head">
+          <div>
+            <h3>Fearless Pool Exhaustion Radar (Games 3–5 Pinch Alert)</h3>
+            <span class="muted small">Tracks remaining unlocked comfort champions per player as the Bo3/Bo5 deepens.</span>
+          </div>
+        </div>
+        <div id="exhaustion-grid" class="exhaustion-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OPPONENT MACRO SCOUTING -->
+    <section id="tab-scout" class="tab-panel">
+      <div class="scout-toolbar card">
+        <div class="scout-focus">
+          <span class="muted small">SCOUTING TARGET:</span>
+          <div class="format-group">
+            <button id="scout-focus-red" class="pill-btn active">Red Side (Opponent)</button>
+            <button id="scout-focus-blue" class="pill-btn">Blue Side (Self-Scout)</button>
+          </div>
+        </div>
+        <div id="scout-team-meta" class="muted small"></div>
+      </div>
+
+      <div id="scout-kpis" class="kpi-grid"></div>
+
+      <div class="scout-two-col">
+        <div class="card">
+          <div class="panel-head">
+            <h3>Automated Coach Anti-Strat Brief</h3>
+            <span class="pill-mini">Actionable</span>
+          </div>
+          <ul id="coach-brief-list" class="brief-list"></ul>
+          <div class="divider"></div>
+          <div class="panel-head">
+            <h3>Side-Split &amp; Priority Champions</h3>
+            <span class="muted small">Blue vs Red picks &amp; win rate</span>
+          </div>
+          <div id="priority-chart" class="priority-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="panel-head">
+            <h3>Player Champion Pools &amp; Fearless Risk</h3>
+            <span class="muted small">Comfort depth across series</span>
+          </div>
+          <div id="player-pools-table" class="player-pools"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h3>Recent Series &amp; GRID Macro Replays</h3>
+          <span class="muted small">Click "Stream Macro Replay" on any available series to inspect exact drafts &amp; 0–30m objectives</span>
+        </div>
+        <div id="series-list" class="series-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SERIES MACRO REPLAY -->
+    <section id="tab-replay" class="tab-panel">
+      <div id="replay-container" class="replay-container">
+        <div class="card empty-card">
+          <h3>Select a Series to Stream Macro &amp; Fearless Telemetry</h3>
+          <p class="muted">Pick any series from the <strong>Opponent Macro Scouting</strong> tab or click the quick load button below.</p>
+          <button id="btn-load-featured-replay" class="btn btn-primary">Load Featured Fearless Bo5 Replay</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>DraftForge · Built for Cloud9 × JetBrains Sky's The Limit 2026 (Category 2) · MIT License</span>
+    <span>Zero GRID raw files committed · Local <code>STL_DATA_DIR</code> streaming via Python 3.14 <code>compression.zstd</code></span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
